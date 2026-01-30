@@ -1,0 +1,92 @@
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local PlayerGui = Players.LocalPlayer and Players.LocalPlayer:FindFirstChild("PlayerGui")
+
+local bannedNames = {
+	"walten_483",
+	"22owall",
+	"LAKAKA69909",
+	"Daniel_scachetti",
+	"player1",
+	"player2",
+	"player3",
+	"player4",
+	"player5",
+	"player6",
+	"player7",
+	"player8",
+	"player9",
+	"player10",
+	"player11",
+	"player12",
+	"player13",
+	"player14",
+	"player15",
+	"player16",
+	"player17",
+	"player18",
+	"player19",
+	"player20",
+}
+
+local function isBanned(name)
+	name = string.lower(name or "")
+	for _, v in ipairs(bannedNames) do
+		if name == string.lower(v) then
+			return true
+		end
+	end
+	return false
+end
+
+local function showBlackScreen()
+	-- Adiciona Blur
+	if not Lighting:FindFirstChild("BannedBlur") then
+		local blur = Instance.new("BlurEffect")
+		blur.Name = "BannedBlur"
+		blur.Size = 900
+		blur.Parent = Lighting
+	end
+
+	-- Tela preta
+	if PlayerGui then
+		local blackScreen = Instance.new("Frame")
+		blackScreen.Size = UDim2.new(1,0,1,0)
+		blackScreen.Position = UDim2.new(0,0,0,0)
+		blackScreen.BackgroundColor3 = Color3.fromRGB(0,0,0)
+		blackScreen.BackgroundTransparency = 0
+		blackScreen.ZIndex = 999
+		blackScreen.Name = "BannedScreen"
+		blackScreen.Parent = PlayerGui
+	end
+end
+
+local function kickAndShutdown(player)
+	local success, err = pcall(function()
+		player:Kick("Banned from this script.")
+	end)
+	
+	if not success then
+		showBlackScreen()
+	end
+
+	task.spawn(function()
+		task.wait(4)
+		game:Shutdown()
+	end)
+end
+
+-- Kick players already in server
+for _, player in ipairs(Players:GetPlayers()) do
+	if isBanned(player.Name) then
+		kickAndShutdown(player)
+		break
+	end
+end
+
+-- Kick players who join later
+Players.PlayerAdded:Connect(function(player)
+	if isBanned(player.Name) then
+		kickAndShutdown(player)
+	end
+end)
